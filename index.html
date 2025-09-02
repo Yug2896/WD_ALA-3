@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Student Subject Manager (Simple)</title>
+
+  <!-- Bootstrap -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+
+  <style>
+    :root { --brand:#0d6efd; }
+    body { background:#f8f9fa; }
+    .navbar { background:var(--brand); }
+    .navbar-brand { color:#fff!important; font-weight:700; }
+    .card { box-shadow:0 4px 10px rgba(0,0,0,.06); border-radius:14px; }
+    .subject-card:hover { background:#fdfdff; }
+    .footer { background:var(--brand); color:#fff; padding:16px 0; margin-top:40px; text-align:center; }
+    .day-badge{ font-weight:500; }
+  </style>
+</head>
+<body>
+  <!-- Navbar -->
+  <nav class="navbar navbar-expand-lg">
+    <div class="container">
+      <a class="navbar-brand" href="#"><i class="bi bi-journal-bookmark me-2"></i>Student Subject Manager</a>
+      <button class="btn btn-light btn-sm ms-auto" data-bs-toggle="modal" data-bs-target="#editModal">
+        <i class="bi bi-plus-lg me-1"></i>Add
+      </button>
+    </div>
+  </nav>
+
+  <!-- Header -->
+  <div class="container text-center mt-4">
+    <h1 class="h3 fw-bold">Organize Your Subjects</h1>
+    <p class="text-muted mb-1">Lightweight version — focus on the basics.</p>
+    <p class="small"><strong>By: Yug Kalathiya (Enroll: 240905040039)</strong></p>
+  </div>
+
+  <!-- Controls (Only Search) -->
+  <div class="container mt-3">
+    <div class="row g-2 align-items-end">
+      <div class="col-sm-8 col-md-6 col-lg-5">
+        <label class="form-label">Search</label>
+        <input type="search" class="form-control" id="searchInput" placeholder="Search by subject, code, or teacher">
+      </div>
+      <div class="col-sm-4 col-md-3 col-lg-2">
+        <label class="form-label">Day</label>
+        <select class="form-select" id="dayFilter">
+          <option value="all" selected>All</option>
+          <option value="0">Sun</option><option value="1">Mon</option><option value="2">Tue</option>
+          <option value="3">Wed</option><option value="4">Thu</option><option value="5">Fri</option><option value="6">Sat</option>
+        </select>
+      </div>
+      <div class="col-sm-12 col-md-3 col-lg-5 text-md-end">
+        <span class="text-muted small" id="stats"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- List -->
+  <div class="container mt-3">
+    <div class="card p-3">
+      <div id="subjectGrid" class="row g-3"></div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <p class="mb-0">© 2025 Student Subject Manager — Yug Kalathiya</p>
+  </div>
+
+  <!-- Modal (Add/Edit) -->
+  <div class="modal fade" id="editModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+      <form class="modal-content" id="subjectForm" novalidate>
+        <div class="modal-header">
+          <h5 class="modal-title" id="modalTitle">Add Subject</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="subjectId">
+          <div class="row g-3">
+            <div class="col-12">
+              <label class="form-label">Subject Name</label>
+              <input type="text" class="form-control" id="name" placeholder="e.g., Probability & Statistics" required>
+            </div>
+            <div class="col-6">
+              <label class="form-label">Code</label>
+              <input type="text" class="form-control" id="code" placeholder="e.g., MTH2201">
+            </div>
+            <div class="col-6">
+              <label class="form-label">Teacher</label>
+              <input type="text" class="form-control" id="teacher" placeholder="e.g., Prof. D. Pandya">
+            </div>
+            <div class="col-6">
+              <label class="form-label">Room</label>
+              <input type="text" class="form-control" id="room" placeholder="e.g., B-204">
+            </div>
+            <div class="col-6">
+              <label class="form-label">Color</label>
+              <input type="color" class="form-control form-control-color" id="color" value="#e7f1ff" title="Pick a color">
+            </div>
+            <div class="col-12">
+              <label class="form-label d-block mb-1">Days</label>
+              <div class="d-flex flex-wrap gap-3">
+                <label class="form-check"><input class="form-check-input" type="checkbox" value="1" name="days"> Mon</label>
+                <label class="form-check"><input class="form-check-input" type="checkbox" value="2" name="days"> Tue</label>
+                <label class="form-check"><input class="form-check-input" type="checkbox" value="3" name="days"> Wed</label>
+                <label class="form-check"><input class="form-check-input" type="checkbox" value="4" name="days"> Thu</label>
+                <label class="form-check"><input class="form-check-input" type="checkbox" value="5" name="days"> Fri</label>
+                <label class="form-check"><input class="form-check-input" type="checkbox" value="6" name="days"> Sat</label>
+                <label class="form-check"><input class="form-check-input" type="checkbox" value="0" name="days"> Sun</label>
+              </div>
+            </div>
+            <div class="col-6">
+              <label class="form-label">Start Time</label>
+              <input type="time" class="form-control" id="start">
+            </div>
+            <div class="col-6">
+              <label class="form-label">End Time</label>
+              <input type="time" class="form-control" id="end">
+            </div>
+            <div class="col-12">
+              <label class="form-label">Notes</label>
+              <textarea class="form-control" id="notes" rows="2" placeholder="Optional"></textarea>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="submit" class="btn btn-primary"><i class="bi bi-save me-1"></i>Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    // ===== Data & Utils =====
+    const KEY = 'subject_tracker_simple_v1';
+    const uid = () => (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()));
+    const safeParse = (t,f)=>{ try{ return JSON.parse(t) } catch{ return f } };
+    const store = {
+      all(){ return safeParse(localStorage.getItem(KEY)||'[]', []) },
+      save(list){ localStorage.setItem(KEY, JSON.stringify(list)) },
+      upsert(item){ const list = store.all(); const i = list.findIndex(x=>x.id===item.id); i>=0? (list[i]=item):list.push(item); store.save(list) },
+      remove(id){ store.save(store.all().filter(x=>x.id!==id)) }
+    };
+    const weekdays = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+    const todayIdx = () => new Date().getDay();
+    const formatTime = v => v || '';
+
+    // ===== Elements =====
+    const els = {
+      grid: document.getElementById('subjectGrid'),
+      stats: document.getElementById('stats'),
+      search: document.getElementById('searchInput'),
+      dayFilter: document.getElementById('dayFilter'),
+      form: document.getElementById('subjectForm'),
+      modalTitle: document.getElementById('modalTitle'),
+      id: document.getElementById('subjectId'),
+      name: document.getElementById('name'),
+      code: document.getElementById('code'),
+      teacher: document.getElementById('teacher'),
+      room: document.getElementById('room'),
+      color: document.getElementById('color'),
+      notes: document.getElementById('notes'),
+      start: document.getElementById('start'),
+      end: document.getElementById('end'),
+    };
+    const bsModal = new bootstrap.Modal(document.getElementById('editModal'));
+
+    // ===== Days helpers =====
+    const getDayInputs = () => Array.from(document.querySelectorAll('input[name="days"]'));
+    function setDaysChecked(arr=[]) { const set = new Set(arr.map(Number)); getDayInputs().forEach(ch=>ch.checked=set.has(Number(ch.value))) }
+    function readDaysChecked(){ return getDayInputs().filter(ch=>ch.checked).map(ch=>Number(ch.value)) }
+
+    // ===== Filtering & Rendering =====
+    function readUI(){
+      const q = (els.search.value||'').toLowerCase();
+      const day = els.dayFilter.value;
+      let list = store.all();
+      list = list.filter(s=> (`${s.name||''} ${s.code||''} ${s.teacher||''}`).toLowerCase().includes(q));
+      if(day!=="all") list = list.filter(s => (s.days||[]).includes(Number(day)));
+      return list;
+    }
+
+    function render(){
+      const list = readUI();
+      const all = store.all();
+      els.grid.innerHTML = '';
+      // stats
+      const total = all.length;
+      const today = all.filter(s => (s.days||[]).includes(todayIdx())).length;
+      els.stats.textContent = `${total} subjects · ${today} today`;
+
+      for(const s of list){
+        const col = document.createElement('div');
+        col.className = 'col-12 col-md-6 col-lg-4';
+        const isToday = (s.days||[]).includes(todayIdx());
+        const color = s.color || '#e7f1ff';
+        const daysText = (s.days?.length? s.days.sort((a,b)=>a-b).map(d=>weekdays[d]).join(', ') : '—');
+        col.innerHTML = `
+          <div class="card subject-card h-100" style="border-left:6px solid ${color}">
+            <div class="card-body d-flex flex-column">
+              <div class="d-flex justify-content-between align-items-start mb-2">
+                <div>
+                  <h5 class="card-title mb-0">${s.name || 'Untitled Subject'}</h5>
+                  <div class="text-muted small">${s.code || ''}${s.code && s.teacher ? ' · ' : ''}${s.teacher || ''}</div>
+                </div>
+                ${isToday? '<span class="badge text-bg-success">Today</span>': ''}
+              </div>
+
+              <div class="mb-2">
+                <span class="badge text-bg-light text-dark day-badge">${daysText}</span>
+                ${s.start || s.end ? `<span class="ms-1 text-muted small">${formatTime(s.start)}${s.end? ' - '+formatTime(s.end):''}</span>` : ''}
+              </div>
+              ${s.room ? `<div class="mb-2"><i class="bi bi-geo-alt me-1"></i><span class="text-muted">${s.room}</span></div>` : ''}
+              ${s.notes ? `<p class="small text-muted flex-grow-1">${s.notes}</p>` : '<div class="flex-grow-1"></div>'}
+              <div class="d-flex justify-content-end gap-2">
+                <button class="btn btn-outline-primary btn-sm" data-action="edit" data-id="${s.id}"><i class="bi bi-pencil"></i></button>
+                <button class="btn btn-outline-danger btn-sm" data-action="delete" data-id="${s.id}"><i class="bi bi-trash"></i></button>
+              </div>
+            </div>
+          </div>`;
+        els.grid.appendChild(col);
+      }
+
+      if(list.length===0){
+        const empty = document.createElement('div');
+        empty.className='text-center text-muted py-5';
+        empty.innerHTML = '<i class="bi bi-inboxes"></i> No subjects yet.';
+        els.grid.appendChild(empty);
+      }
+    }
+
+    // ===== Form Submit =====
+    els.form.addEventListener('submit',(e)=>{
+      e.preventDefault();
+      if(!els.name.value.trim()) return;
+      const id = els.id.value || uid();
+      const item = {
+        id,
+        name: els.name.value.trim(),
+        code: els.code.value.trim(),
+        teacher: els.teacher.value.trim(),
+        room: els.room.value.trim(),
+        color: els.color.value || '#e7f1ff',
+        notes: els.notes.value.trim(),
+        start: els.start.value,
+        end: els.end.value,
+        days: readDaysChecked()
+      };
+      store.upsert(item);
+      bsModal.hide();
+      els.form.reset();
+      els.id.value='';
+      setDaysChecked([]);
+      render();
+    });
+
+    // Open Add mode
+    document.querySelector('[data-bs-target="#editModal"]').addEventListener('click',()=>{
+      els.modalTitle.textContent='Add Subject';
+      els.form.reset();
+      els.id.value='';
+      setDaysChecked([]);
+      els.color.value='#e7f1ff';
+    });
+
+    // Grid actions
+    document.getElementById('subjectGrid').addEventListener('click',(e)=>{
+      const btn = e.target.closest('button[data-action]');
+      if(!btn) return;
+      const id = btn.dataset.id;
+      const action = btn.dataset.action;
+      const item = store.all().find(x=>x.id===id);
+      if(!item) return;
+      if(action==='delete'){
+        if(confirm(`Delete "${item.name}"?`)) store.remove(id);
+      }else if(action==='edit'){
+        els.modalTitle.textContent='Edit Subject';
+        els.id.value=item.id;
+        els.name.value=item.name||'';
+        els.code.value=item.code||'';
+        els.teacher.value=item.teacher||'';
+        els.room.value=item.room||'';
+        els.color.value=item.color||'#e7f1ff';
+        els.notes.value=item.notes||'';
+        els.start.value=item.start||'';
+        els.end.value=item.end||'';
+        setDaysChecked(item.days||[]);
+        bsModal.show();
+      }
+      render();
+    });
+
+    // Controls
+    [els.search, els.dayFilter].forEach(el=> el.addEventListener('input', render));
+
+    // Seed example (first run only)
+    if(store.all().length===0){
+      store.save([
+        { id: uid(), name:'Probability & Statistics', code:'MTH2201', teacher:'Prof. A. Shah', room:'B-204', color:'#e7f1ff', notes:'Focus on Bayes & Sampling.', start:'10:00', end:'11:00', days:[1,3,5] },
+        { id: uid(), name:'Data Structures',         code:'CSE2102', teacher:'Dr. R. Mehta', room:'Lab-2', color:'#eaf7ea', notes:'Weekly lab on stacks/queues.', start:'12:00', end:'13:00', days:[2,4] },
+        { id: uid(), name:'Web Technologies',        code:'CSE2304', teacher:'Ms. K. Patel', room:'A-105', color:'#fff1e6', notes:'Mini project due midterm.', start:'15:00', end:'16:00', days:[1,4,6] }
+      ]);
+    }
+
+    render();
+  </script>
+</body>
+</html>
